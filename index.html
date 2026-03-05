@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sun.Store - Top 15 Most Viewed Offers</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: #0A0E17;
+      color: #E2E8F0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .glow-1 { position: fixed; top: -200px; right: -200px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%); pointer-events: none; }
+    .glow-2 { position: fixed; bottom: -200px; left: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%); pointer-events: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 32px 20px; position: relative; }
+
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #F59E0B; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 16px; text-transform: uppercase; }
+    .badge .dot { font-size: 10px; }
+    h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; margin: 0 0 8px 0; background: linear-gradient(135deg, #F59E0B, #FBBF24, #FDE68A); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .subtitle { font-size: 16px; color: #64748B; margin: 0; }
+    .subtitle span { color: #94A3B8; font-weight: 600; }
+
+    .period-toggle { display: inline-flex; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+    .period-btn { padding: 8px 20px; border-radius: 8px; border: none; background: transparent; color: #64748B; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .period-btn.active { background: rgba(245,158,11,0.15); color: #FBBF24; box-shadow: 0 0 12px rgba(245,158,11,0.1); }
+
+    .stats-row { display: grid; gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+    .stat-card:hover { transform: scale(1.02); }
+    .stat-card.active { transform: scale(1.02); }
+    .stat-icon { font-size: 24px; margin-bottom: 6px; }
+    .stat-count { font-size: 28px; font-weight: 800; }
+    .stat-label { font-size: 12px; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .brands { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .brand-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 12px; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .brand-name { font-size: 13px; color: #94A3B8; font-weight: 500; }
+    .brand-count { font-size: 12px; font-weight: 700; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-btn { padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: #64748B; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-transform: capitalize; }
+    .filter-btn.active { border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); color: #FBBF24; }
+
+    .product-list { display: flex; flex-direction: column; gap: 4px; }
+    .product-row { display: grid; grid-template-columns: 48px 1fr auto auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid transparent; transition: all 0.15s ease; cursor: default; }
+    .product-row:hover { background: rgba(255,255,255,0.05); }
+    .product-row.top3 { background: rgba(245,158,11,0.03); border: 1px solid rgba(245,158,11,0.08); }
+
+    .rank-box { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); font-weight: 800; font-size: 14px; color: #475569; }
+    .rank-box.top3 { background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(245,158,11,0.05)); border: 1px solid rgba(245,158,11,0.3); font-size: 18px; color: #FBBF24; }
+
+    .product-info { min-width: 0; }
+    .product-name { font-size: 14px; font-weight: 600; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .product-name.top3 { color: #F1F5F9; }
+    .product-brand { font-size: 12px; font-weight: 500; margin-top: 2px; }
+
+    .trend { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; min-width: 44px; justify-content: center; }
+    .type-badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+
+    .insight-box { margin-top: 32px; padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; }
+    .insight-title { font-size: 12px; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-weight: 600; }
+    .insight-text { font-size: 14px; color: #94A3B8; line-height: 1.7; }
+
+    .watermark { text-align: center; margin-top: 24px; font-size: 11px; color: #1E293B; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+  <div class="container" id="app"></div>
+
+  <script>
+    const data1m = [
+      { rank: 1, name: "Deye RW-F16", type: "battery", brand: "Deye" },
+      { rank: 2, name: "Deye SUN-6K-SG05LP1-EU", type: "inverter", brand: "Deye" },
+      { rank: 3, name: "Deye SE-G5.1 Pro-B", type: "battery", brand: "Deye" },
+      { rank: 4, name: "LONGi LR4-72HPH 450M 425-455 1500V Silver Frame", type: "panel", brand: "LONGi" },
+      { rank: 5, name: "JA Solar JAM72D40-600/MB 580-605 1500V Silver Frame MC4-EVO2A", type: "panel", brand: "JA Solar" },
+      { rank: 6, name: "Dyness STACK100 Battery Module", type: "battery", brand: "Dyness" },
+      { rank: 7, name: "Jinko JKM590N-72HL4-BDV 575-600 1500V Black Frame", type: "panel", brand: "Jinko" },
+      { rank: 8, name: "Jinko JKM580N-72HL4-BDV 575-600 1500V Silver Frame", type: "panel", brand: "Jinko" },
+      { rank: 9, name: "Deye SUN-20K-SG05LP3-EU-SM2", type: "inverter", brand: "Deye" },
+      { rank: 10, name: "LONGi LR5-66HIH-500M Silver Frame 1500V", type: "panel", brand: "LONGi" },
+      { rank: 11, name: "Deye SUN-10K-SG05 LP3-EU-SM2", type: "inverter", brand: "Deye" },
+      { rank: 12, name: "Deye SUN-8K-SG05LP1-EU", type: "inverter", brand: "Deye" },
+      { rank: 13, name: "Enel Green Power 3SHB375D 350-385 1500V Frameless", type: "panel", brand: "Enel" },
+      { rank: 14, name: "Deye SUN-15K-SG05LP3-EU-SM2", type: "inverter", brand: "Deye" },
+      { rank: 15, name: "Deye SE-F16 C version", type: "battery", brand: "Deye" },
+    ];
+
+    const data3m = [
+      { rank: 1, name: "Deye SE-G5.1 Pro-B", type: "battery", brand: "Deye" },
+      { rank: 2, name: "Deye SUN-6K-SG05LP1-EU", type: "inverter", brand: "Deye" },
+      { rank: 3, name: "Deye RW-F16", type: "battery", brand: "Deye" },
+      { rank: 4, name: "LONGi LR4-72HPH 450M 425-455 1500V Silver Frame", type: "panel", brand: "LONGi" },
+      { rank: 5, name: "Dyness STACK100 Battery Module", type: "battery", brand: "Dyness" },
+      { rank: 6, name: "Deye SUN-20K-SG05LP3-EU-SM2", type: "inverter", brand: "Deye" },
+      { rank: 7, name: "LONGi LR5-66HIH-500M Silver Frame 1500V", type: "panel", brand: "LONGi" },
+      { rank: 8, name: "JA Solar JAM60D40-500/LB 485-510 1500V Black Frame MC4-EVO2A", type: "panel", brand: "JA Solar" },
+      { rank: 9, name: "Deye SUN-8K-SG05LP1-EU", type: "inverter", brand: "Deye" },
+      { rank: 10, name: "Deye SUN-15K-SG05LP3-EU-SM2", type: "inverter", brand: "Deye" },
+      { rank: 11, name: "Trina TSM-NEG9R.28 455 430-460 1500V Black Frame MC4 EVO2", type: "panel", brand: "Trina" },
+      { rank: 12, name: "Deye BOS-G-Pack 5.1 Pro", type: "battery", brand: "Deye" },
+      { rank: 13, name: "Huawei Battery Module LUNA2000-5-E0", type: "battery", brand: "Huawei" },
+      { rank: 14, name: "JA Solar JAM54D41 450/LB Full Black", type: "panel", brand: "JA Solar" },
+      { rank: 15, name: "Tigo TS4-A-O Module-level PV Optimizer", type: "optimizer", brand: "Tigo" },
+    ];
+
+    const typeConfig = {
+      panel: { label: "Panel", color: "#F59E0B", bg: "rgba(245,158,11,0.1)", icon: "☀️" },
+      inverter: { label: "Inverter", color: "#3B82F6", bg: "rgba(59,130,246,0.1)", icon: "⚡" },
+      battery: { label: "Battery", color: "#10B981", bg: "rgba(16,185,129,0.1)", icon: "🔋" },
+      optimizer: { label: "Optimizer", color: "#A855F7", bg: "rgba(168,85,247,0.1)", icon: "🔧" },
+    };
+
+    const brandColors = {
+      Deye: "#FF6B35", LONGi: "#0066CC", "JA Solar": "#D4A017", Jinko: "#1A9E5C",
+      Dyness: "#8B5CF6", Enel: "#E53E3E", Trina: "#06B6D4", Huawei: "#E03030", Tigo: "#EC4899",
+    };
+
+    let currentPeriod = "1m";
+    let currentFilter = "all";
+
+    function getTrend(name, current, other) {
+      const ci = current.findIndex(p => p.name === name);
+      const oi = other.findIndex(p => p.name === name);
+      if (oi === -1) return { icon: "🆕", label: "New", color: "#A855F7" };
+      const diff = oi - ci;
+      if (diff > 0) return { icon: "▲", label: "+" + diff, color: "#10B981" };
+      if (diff < 0) return { icon: "▼", label: "" + diff, color: "#EF4444" };
+      return { icon: "=", label: "=", color: "#64748B" };
+    }
+
+    function countBy(arr, key) {
+      return arr.reduce((a, p) => { a[p[key]] = (a[p[key]] || 0) + 1; return a; }, {});
+    }
+
+    function render() {
+      const products = currentPeriod === "1m" ? data1m : data3m;
+      const other = currentPeriod === "1m" ? data3m : data1m;
+      const filtered = currentFilter === "all" ? products : products.filter(p => p.type === currentFilter);
+      const brandCount = countBy(products, "brand");
+      const typeCount = countBy(products, "type");
+      const allTypes = [...new Set([...data1m.map(p => p.type), ...data3m.map(p => p.type)])];
+
+      let html = `
+        <div class="badge"><span class="dot">●</span> MARKETPLACE INTELLIGENCE</div>
+        <h1>Top 15 Most Viewed</h1>
+        <p class="subtitle">Offers on <span>sun.store</span> marketplace</p>
+
+        <div class="period-toggle" style="margin-top:24px">
+          <button class="period-btn ${currentPeriod === '1m' ? 'active' : ''}" onclick="setPeriod('1m')">Last 30 days</button>
+          <button class="period-btn ${currentPeriod === '3m' ? 'active' : ''}" onclick="setPeriod('3m')">Last 3 months</button>
+        </div>
+
+        <div class="stats-row" style="grid-template-columns: repeat(${Object.keys(typeCount).length}, 1fr)">
+          ${Object.entries(typeCount).map(([type, count]) => {
+            const c = typeConfig[type];
+            return `<div class="stat-card ${currentFilter === type ? 'active' : ''}" style="border:1px solid ${c.color}22;${currentFilter === type ? 'box-shadow:0 0 20px ' + c.color + '15;transform:scale(1.02)' : ''}" onclick="setFilter('${currentFilter === type ? 'all' : type}')">
+              <div class="stat-icon">${c.icon}</div>
+              <div class="stat-count" style="color:${c.color}">${count}</div>
+              <div class="stat-label">${c.label}s</div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="brands">
+          ${Object.entries(brandCount).sort((a, b) => b[1] - a[1]).map(([brand, count]) => `
+            <div class="brand-chip">
+              <div class="brand-dot" style="background:${brandColors[brand] || '#64748B'}"></div>
+              <span class="brand-name">${brand}</span>
+              <span class="brand-count" style="color:${brandColors[brand] || '#64748B'}">${count}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="filters">
+          ${['all', ...allTypes].map(f => `
+            <button class="filter-btn ${currentFilter === f ? 'active' : ''}" onclick="setFilter('${f}')">${f === 'all' ? 'All' : (typeConfig[f]?.label || f)}</button>
+          `).join('')}
+        </div>
+
+        <div class="product-list">
+          ${filtered.map((product, i) => {
+            const c = typeConfig[product.type];
+            const isTop3 = product.rank <= 3;
+            const trend = getTrend(product.name, products, other);
+            return `<div class="product-row ${isTop3 ? 'top3' : ''}" style="animation: fadeSlideIn 0.3s ease ${i * 0.04}s both">
+              <div class="rank-box ${isTop3 ? 'top3' : ''}">${product.rank}</div>
+              <div class="product-info">
+                <div class="product-name ${isTop3 ? 'top3' : ''}">${product.name}</div>
+                <div class="product-brand" style="color:${brandColors[product.brand] || '#64748B'}">${product.brand}</div>
+              </div>
+              <div class="trend" style="background:${trend.color}11;color:${trend.color}">${trend.icon} ${trend.label}</div>
+              <div class="type-badge" style="background:${c.bg};border:1px solid ${c.color}22;color:${c.color}">${c.icon} ${c.label}</div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="insight-box">
+          <div class="insight-title">Key Insights · ${currentPeriod === '1m' ? '30 days' : '3 months'}</div>
+          <div class="insight-text">
+            ${currentPeriod === '1m'
+              ? `<span style="color:#FF6B35;font-weight:700">Deye</span> domine avec <span style="color:#FBBF24;font-weight:700">${brandCount["Deye"] || 0}/15</span> produits dans le top. Les <span style="color:${typeConfig.inverter.color};font-weight:600">onduleurs</span> et <span style="color:${typeConfig.battery.color};font-weight:600">batteries</span> Deye captent la majorité de l'attention. Les <span style="color:${typeConfig.panel.color};font-weight:600">panneaux</span> sont diversifiés entre LONGi, JA Solar, Jinko et Enel.`
+              : `<span style="color:#FF6B35;font-weight:700">Deye</span> reste leader avec <span style="color:#FBBF24;font-weight:700">${brandCount["Deye"] || 0}/15</span> positions. Nouvelles entrées : <span style="color:${brandColors["Trina"]};font-weight:600">Trina</span>, <span style="color:${brandColors["Huawei"]};font-weight:600">Huawei</span> et <span style="color:${brandColors["Tigo"]};font-weight:600">Tigo</span> apparaissent sur 3 mois, signe d'intérêt croissant pour la diversification. Le <span style="color:${typeConfig.optimizer.color};font-weight:600">Tigo optimizer</span> est un signal fort sur la demande en optimisation module.`
+            }
+          </div>
+        </div>
+
+        <div class="watermark">sun.store marketplace analytics</div>
+      `;
+
+      document.getElementById('app').innerHTML = html;
+    }
+
+    function setPeriod(p) { currentPeriod = p; currentFilter = "all"; render(); }
+    function setFilter(f) { currentFilter = f; render(); }
+
+    render();
+  </script>
+</body>
+</html>
